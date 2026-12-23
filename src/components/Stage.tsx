@@ -1,32 +1,28 @@
 import { useEffect, useRef, useState } from "react";
 import { askAden, fetchStatus, type AskEvent } from "../client/askClient";
+import { stripAudioTags } from "@elevenlabs/client";
 import { summarize } from "../director/wire";
 import { LiveCall, LiveUnavailable } from "../voice/liveCall";
 import { BrowserListener, ServerListener, SttFallback, type Listener } from "../voice/listeners";
 import type { HistoryTurn } from "../director/prompt";
-import { emptyScene } from "../scene/registry";
-import type { DirectorOutput } from "../scene/schema";
-import { SpeechPlayer } from "../voice/player";
-import { useAvatarCanvas } from "./useAvatarCanvas";
+import { AvatarVideo, useAvatar } from "./AvatarVideo";
 
 type Row = { id: number; question: string; summary: string; state: "thinking" | "speaking" | "done" | "error"; speech: string };
 
 const LOG_LINES = 7;
-const IDLE: DirectorOutput["performance"] = { emotion: "neutral", gesture: "idle", lookAt: "visitor" };
-const THINKING: DirectorOutput["performance"] = { emotion: "thinking", gesture: "think", lookAt: "visitor" };
+const VIDEO_ID = "aden-video";
 
 /**
- * The whole /ask page: the avatar fills the screen, and one input sits at the bottom with a short
+ * The whole /ask page: the video of Aden fills the screen, and one input sits at the bottom with a short
  * log above it. Answers are spoken; the log shows what was asked and the gist of each answer.
  */
 export default function Stage() {
-  const { Canvas, noWebgl } = useAvatarCanvas();
+  const avatar = useAvatar(VIDEO_ID);
+  const player = avatar.speech;
   const [rows, setRows] = useState<Row[]>([]);
-  const [pose, setPose] = useState(IDLE);
   const [question, setQuestion] = useState("");
   const [caption, setCaption] = useState("");
   const [announce, setAnnounce] = useState("");
-  const player = useRef<SpeechPlayer | null>(null);
   const turns = useRef<HistoryTurn[]>([]);
   const inflight = useRef<AbortController | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -36,10 +32,8 @@ export default function Stage() {
   const live = useRef<LiveCall | null>(null);
   const liveRow = useRef<number | null>(null);
   const [level, setLevel] = useState(0);
-  const [loaded, setLoaded] = useState(0);
 
   useEffect(() => {
-    player.current = new SpeechPlayer();
     void fetchStatus().then((status) => {
       const canRecord = typeof MediaRecorder !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia);
       const preferServer = status?.stt === "elevenlabs" && canRecord;
@@ -65,6 +59,8 @@ export default function Stage() {
     }
     player.current?.stop();
     inflight.current?.abort();
+    // A live call speaks through the ElevenLabs agent directly; the video waits on the still photo.
+    avatar.close();
     setMic("connecting");
     try {
       await call.start({
@@ -73,7 +69,9 @@ export default function Stage() {
           liveRow.current = id;
           setRows((current) => [...current, { id, question: text, summary: "", state: "thinking", speech: "" } as Row].slice(-LOG_LINES));
         },
-        onAgentSaid: (text) => {
+        onAgentSaid: (raw) => {
+          // The voice model's delivery cues ("[excited]") shape how it sounds, not what it says.
+          const text = stripAudioTags(raw).replace(/\s+/g, " ").trim();
           const id = liveRow.current;
           setAnnounce(text);
           if (id === null) return; // the greeting: nothing was asked yet
@@ -166,13 +164,13 @@ export default function Stage() {
     // A new question interrupts the current answer, the way it would in conversation.
     inflight.current?.abort();
     player.current?.stop();
+    avatar.warm();
     const controller = new AbortController();
     inflight.current = controller;
 
     const id = nextId.current++;
     setQuestion("");
     setCaption("");
-    setPose(THINKING);
     setRows((current) => [...current, { id, question: text, summary: "", state: "thinking", speech: "" } as Row].slice(-LOG_LINES));
     const history = turns.current.slice(-8);
     turns.current.push({ role: "visitor", text });
@@ -187,13 +185,11 @@ export default function Stage() {
         if (event.type === "audio") {
           player.current?.enqueue(event.audio, event.sampleRate, event.index, event.alignment);
           patch(id, { state: "speaking" });
-          setPose((current) => (current === THINKING ? IDLE : current));
         }
         if (event.type === "voice_error") voiced = false;
         if (event.type === "answer") {
           turns.current.push({ role: "aden", text: event.output.speech });
           patch(id, { summary: event.summary, speech: event.output.speech, state: player.current?.speaking ? "speaking" : "done" });
-          setPose(event.output.performance);
           setAnnounce(event.output.speech);
           // No voice (no key, budget spent, or the voice failed): show the words instead.
           if (!voiced || !player.current?.speaking) setCaption(event.output.speech);
@@ -206,29 +202,17 @@ export default function Stage() {
       },
       { voice: true, signal: controller.signal },
     );
+    // The stream is done, so no more audio is coming for this answer.
+    if (!controller.signal.aborted) player.current?.finish();
   }
 
   return (
     <div className="stage">
       <div className="stage-avatar" aria-hidden="true">
-        {Canvas ? (
-          <Canvas
-            performance={pose}
-            scene={emptyScene()}
-            talking={false}
-            voice={(mic === "live" ? live.current : player.current) ?? undefined}
-            onLoadProgress={setLoaded}
-          />
-        ) : noWebgl ? (
-          <img className="stage-poster" src="/avatar-poster.svg" alt="" />
-        ) : null}
+        <AvatarVideo id={VIDEO_ID} state={avatar.state} />
       </div>
 
-      {Canvas && loaded < 1 ? (
-        <div className="stage-loading" role="progressbar" aria-label="Loading avatar" aria-valuenow={Math.round(loaded * 100)}>
-          <span style={{ transform: `scaleX(${loaded})` }} />
-        </div>
-      ) : null}
+      {avatar.state === "connecting" ? <div className="stage-loading" role="progressbar" aria-label="Connecting video" /> : null}
 
       <div className="stage-dock">
         {caption ? <p className="stage-caption">{caption}</p> : null}
@@ -261,7 +245,11 @@ export default function Stage() {
             placeholder={
               mic === "live" ? "Live: just talk, or type" : mic === "connecting" ? "Connecting…" : mic === "listening" ? "Listening…" : mic === "transcribing" ? "One moment…" : "Ask Aden anything"
             }
-            onChange={(event) => setQuestion(event.target.value)}
+            onChange={(event) => {
+              setQuestion(event.target.value);
+              // Open the video while they type, so it's ready by the time the answer starts.
+              if (event.target.value.trim()) avatar.warm();
+            }}
             onKeyDown={(event) => {
               if (event.key === "Escape" && mic === "listening") listener.current?.cancel();
               if (event.key === "Enter" && !event.shiftKey) {
@@ -293,6 +281,7 @@ export default function Stage() {
             </svg>
           </button>
         </form>
+        <p className="stage-disclosure">AI video and voice of Aden, answering from what he has written.</p>
         <p className="sr-only" aria-live="polite">
           {announce}
         </p>

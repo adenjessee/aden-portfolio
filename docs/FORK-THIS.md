@@ -9,7 +9,7 @@ This repo is the GridSchool founder example of a personal site. The spectacle is
 3. `content/kb/`: first-person writing you will sign. Frontmatter: `source`, `confidence`, `status` (`verified`, `draft`, or `mock` for placeholders), `last_updated`, `title`. Write one topic per file and paragraphs that stand alone; retrieval works paragraph by paragraph.
 4. `evals/cases.json`: change the expected notes to yours and add the questions people actually ask you. `npm test` runs them.
 5. `src/styles/tokens.css` — your look. Keep one accent.
-6. `public/models/aden.vrm` — export from VRoid Studio. Keep the filename or change `VRM_CANDIDATES`.
+6. An Anam avatar of you and a still photo at `public/avatar/still.jpg` (docs/AVATAR.md).
 7. `public/og.png` and `public/avatar-poster.svg`.
 
 Then:

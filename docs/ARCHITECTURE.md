@@ -5,9 +5,9 @@ The site is static HTML first. One Cloudflare Worker deploy serves the pages and
 ```
 Visitor
   -> Astro HTML: home, work, resume, /notes (every note AI Aden can cite), /evals
-  -> /ask: full-screen avatar, a seven-line log, one input (src/components/Stage.tsx)
+  -> /ask: full-screen video of Aden, a seven-line log, one input (src/components/Stage.tsx)
   -> /inspect: the same agent in text with sources, answer maps, cost meter and action cards
-       capability check -> 3D VRM avatar, or the poster
+       still photo -> Anam video once a question starts (POST /api/avatar), audio passthrough
        GET /api/status   -> meter: model, questions left, today's spend
        POST /api/ask (SSE, voice: true from /ask)
          rate limit (abuse only)
@@ -37,14 +37,13 @@ Visitor
 | `src/guard` | Rate limit, session cap, daily budget, per-model cost table, KV store |
 | `src/evals` | Grader and runner shared by `npm run evals` and `npm test` |
 | `src/components` | Conversation, answer map (`TraceMap`), action cards, fit check, message form |
-| `src/scene` | Scene language schema, interpreter, primitives |
-| `src/avatar` | VRM load and framing, gesture FSM with a rest pose, expressions, gaze, lip sync |
-| `src/voice` | ElevenLabs proxy, visemes |
+| `src/scene` | Scene language schema and interpreter (the director's output contract) |
+| `src/voice` | ElevenLabs proxy, audio player, live calls, and the Anam video (`avatar.ts`, see docs/AVATAR.md) |
 | `src/telemetry` | Cost and degradation events to Analytics Engine |
 
-## Voice and mouth
+## Voice and video
 
-`SpeechPipeline` (`src/voice/ttsStream.ts`) streams the first sentence straight through and prefetches the next two, so audio starts after one sentence of model output plus one ElevenLabs round trip. The browser (`src/voice/player.ts`) schedules each 24 kHz PCM chunk on one AudioContext and turns the character timestamps into mouth shapes on the same clock; loudness from an analyser scales how open the mouth is. A new question interrupts the current answer. Without an ElevenLabs key, or once the day's budget is spent, the answer shows as a caption instead.
+`SpeechPipeline` (`src/voice/ttsStream.ts`) streams the first sentence straight through and prefetches the next two, so audio starts after one sentence of model output plus one ElevenLabs round trip. In the browser, `AvatarSpeech` (`src/voice/avatar.ts`) sends each 24 kHz PCM chunk into the Anam session, which lip-syncs the video of Aden to it (audio passthrough, docs/AVATAR.md); when the video isn't open, `src/voice/player.ts` plays the same chunks through the speakers over the still photo. A new question interrupts the current answer. Without an ElevenLabs key, or once the day's budget is spent, the answer shows as a caption instead.
 
 ## Rules the code enforces
 

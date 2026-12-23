@@ -1,5 +1,4 @@
 import { VoiceConversation } from "@elevenlabs/client";
-import type { Viseme } from "./visemes";
 
 export type LiveHandlers = {
   onUserSaid: (text: string) => void;
@@ -13,8 +12,7 @@ export class LiveUnavailable extends Error {}
 
 /**
  * A live, full-duplex voice call with the ElevenLabs agent over WebRTC: it listens, decides when
- * you've finished, answers in Aden's voice, and stops when you talk over it. The avatar's mouth
- * reads the agent's output audio, so it moves exactly when sound comes out.
+ * you've finished, answers in Aden's voice, and stops when you talk over it.
  */
 export class LiveCall {
   private conversation: VoiceConversation | null = null;
@@ -64,30 +62,5 @@ export class LiveCall {
     const conversation = this.conversation;
     this.conversation = null;
     await conversation?.endSession();
-  }
-
-  /**
-   * The mouth shape from the sound itself: overall energy opens the jaw, and where the energy sits
-   * in the spectrum picks the shape (low: "oh"/"ou", middle: "aa", high: "ee"/"ih").
-   */
-  mouth(): { viseme: Viseme; weight: number } {
-    if (!this.conversation || this.mode !== "speaking") return { viseme: "aa", weight: 0 };
-    const bins = this.conversation.getOutputByteFrequencyData();
-    if (!bins.length) return { viseme: "aa", weight: 0 };
-    const band = (from: number, to: number) => {
-      let sum = 0;
-      for (let i = from; i < to; i += 1) sum += bins[i];
-      return sum / Math.max(1, to - from) / 255;
-    };
-    const n = bins.length;
-    const low = band(1, Math.floor(n * 0.06));
-    const mid = band(Math.floor(n * 0.06), Math.floor(n * 0.2));
-    const high = band(Math.floor(n * 0.2), Math.floor(n * 0.45));
-    const energy = Math.max(low, mid, high);
-    if (energy < 0.08) return { viseme: "aa", weight: 0 };
-    const weight = Math.min(1, (energy - 0.08) * 2.2);
-    if (high > mid && high > low) return { viseme: high > 0.35 ? "ee" : "ih", weight: weight * 0.8 };
-    if (low > mid) return { viseme: low > 0.45 ? "oh" : "ou", weight };
-    return { viseme: "aa", weight };
   }
 }

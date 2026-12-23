@@ -18,6 +18,9 @@ interface Env {
   INBOX_TOKEN?: string;
   STT_PROVIDER?: string;
   ELEVENLABS_AGENT_ID?: string;
+  ANAM_API_KEY?: string;
+  ANAM_AVATAR_ID?: string;
+  ANAM_AVATAR_MODEL?: string;
   AI_GATEWAY_URL?: string;
   ELEVENLABS_API_KEY?: string;
   ELEVENLABS_VOICE_ID?: string;
@@ -41,6 +44,9 @@ interface ImportMetaEnv {
   readonly INBOX_TOKEN?: string;
   readonly STT_PROVIDER?: string;
   readonly ELEVENLABS_AGENT_ID?: string;
+  readonly ANAM_API_KEY?: string;
+  readonly ANAM_AVATAR_ID?: string;
+  readonly ANAM_AVATAR_MODEL?: string;
   readonly AI_GATEWAY_URL?: string;
   readonly ELEVENLABS_API_KEY?: string;
   readonly ELEVENLABS_VOICE_ID?: string;

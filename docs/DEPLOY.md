@@ -1,6 +1,6 @@
 # Deploy: replace the old adenjessee.com with this site
 
-State on 2026-09-11: `adenjessee.com` DNS lives at Google Cloud DNS (`ns-cloud-d*.googledomains.com`) and `www` CNAMEs to Vercel, which serves the 2025 v0.app site. This repo builds clean (`npm run build`) and targets Cloudflare Workers. The AI path degrades gracefully when bindings are missing, so the site can go live before the VRM, voice, or Vectorize exist.
+State on 2026-09-11: `adenjessee.com` DNS lives at Google Cloud DNS (`ns-cloud-d*.googledomains.com`) and `www` CNAMEs to Vercel, which serves the 2025 v0.app site. This repo builds clean (`npm run build`) and targets Cloudflare Workers. The AI path degrades gracefully when bindings are missing, so the site can go live before the video, voice, or Vectorize exist.
 
 Everything below needs your logins; nothing here can be run by an agent.
 
@@ -61,5 +61,5 @@ About $0.50. It writes `src/data/evals-llm.json`; commit it and redeploy, and `/
 
 ## Later, optional
 
-- `public/models/aden.vrm` (docs/MODEL.md). The placeholder ships fine.
+- The Anam video (docs/AVATAR.md): `ANAM_API_KEY`, `ANAM_AVATAR_ID`, and `public/avatar/still.jpg` in the working folder you deploy from. Without them the page uses the poster and plain audio.
 - ElevenLabs voice (docs/VOICE.md).

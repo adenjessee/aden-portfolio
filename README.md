@@ -1,6 +1,6 @@
 # Aden Jessee · portfolio
 
-Employer-first personal site with **AI Aden**: an avatar that answers out loud for Aden from notes he wrote, with streamed voice and lip sync. `/ask` is just the avatar, a short log, and an input. `/inspect` shows the same agent with its wiring: sources, how it found them, what each answer cost, and actions (leave a message, request a call, check a job description). The first paint is HTML. Every page works with JavaScript, WebGL, voice, and the model turned off.
+Employer-first personal site with **AI Aden**: a real-time video of Aden (Anam) that answers out loud from notes he wrote, in his streamed voice. `/ask` is just the video, a short log, and an input. `/inspect` shows the same agent with its wiring: sources, how it found them, what each answer cost, and actions (leave a message, request a call, check a job description). The first paint is HTML. Every page works with JavaScript, video, voice, and the model turned off.
 
 This is also the GridSchool founder example. Students fork it.
 
@@ -13,7 +13,7 @@ This is also the GridSchool founder example. Students fork it.
 - Live questions are rate-limited and budget-capped; past the cap, answers stay free in notes-only mode.
 - 33 eval cases (grounding, refusals, prompt injection, hard rules) run in `npm test` and publish at `/evals`.
 
-Docs: [ARCHITECTURE](docs/ARCHITECTURE.md), [DEGRADATION](docs/DEGRADATION.md), [COST](docs/COST.md), [DEPLOY](docs/DEPLOY.md), [FORK-THIS](docs/FORK-THIS.md), [MODEL](docs/MODEL.md), [VOICE](docs/VOICE.md).
+Docs: [ARCHITECTURE](docs/ARCHITECTURE.md), [DEGRADATION](docs/DEGRADATION.md), [COST](docs/COST.md), [DEPLOY](docs/DEPLOY.md), [FORK-THIS](docs/FORK-THIS.md), [AVATAR](docs/AVATAR.md), [VOICE](docs/VOICE.md).
 
 ## Develop
 
@@ -46,8 +46,8 @@ Confirm `src/config/site.ts` before a public launch: LinkedIn slug, email, and d
 1. Replace the `[MOCK …]` placeholders in `content/kb` (`/notes` lists them in red) and confirm the drafts.
 2. `docs/DEPLOY.md`: Cloudflare login, KV and Vectorize, `ANTHROPIC_API_KEY` and `INBOX_TOKEN` secrets, deploy, move the domain.
 3. Optional: `site.bookingUrl` in `src/config/site.ts` for a scheduling link (call requests go to the inbox until then).
-4. Optional: export a VRoid VRM to `public/models/aden.vrm` (`docs/MODEL.md`) and train the voice (`docs/VOICE.md`).
+4. Optional: set up the Anam video (`docs/AVATAR.md`) and train the voice (`docs/VOICE.md`).
 
 ## Stack
 
-Astro, Cloudflare Workers, Claude via `@anthropic-ai/sdk`, BM25 + Vectorize with Workers AI embeddings, zod, React Three Fiber, `@pixiv/three-vrm`.
+Astro, Cloudflare Workers, Claude via `@anthropic-ai/sdk`, BM25 + Vectorize with Workers AI embeddings, zod, ElevenLabs, Anam (`@anam-ai/js-sdk`, audio passthrough).

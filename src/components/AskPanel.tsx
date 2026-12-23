@@ -1,33 +1,18 @@
-import { useRef, useState } from "react";
-import { emptyScene } from "../scene/registry";
-import type { DirectorOutput } from "../scene/schema";
-import { SpeechPlayer } from "../voice/player";
+import { AvatarVideo, useAvatar } from "./AvatarVideo";
 import Conversation from "./Conversation";
-import { useAvatarCanvas } from "./useAvatarCanvas";
 
-const IDLE: DirectorOutput["performance"] = { emotion: "neutral", gesture: "idle", lookAt: "visitor" };
+const VIDEO_ID = "aden-video-inspect";
 
-/** /inspect: the avatar beside the text conversation, sharing one voice player. */
+/** /inspect: the video of Aden beside the text conversation, sharing one speech output. */
 export default function AskPanel() {
-  const { Canvas, noWebgl } = useAvatarCanvas();
-  const [pose, setPose] = useState(IDLE);
-  const player = useRef<SpeechPlayer | null>(null);
-  player.current ??= typeof window === "undefined" ? null : new SpeechPlayer();
-
+  const avatar = useAvatar(VIDEO_ID);
   return (
     <div className="ask-grid">
       <div className="ask-stage">
-        <div className="avatar-stage">
-          {Canvas ? (
-            <Canvas performance={pose} scene={emptyScene()} talking={false} voice={player.current ?? undefined} />
-          ) : noWebgl ? (
-            <div className="poster">
-              <img src="/avatar-poster.svg" alt="Stylized portrait of Aden Jessee" width="640" height="720" />
-            </div>
-          ) : null}
-        </div>
+        <AvatarVideo id={VIDEO_ID} state={avatar.state} className="avatar-stage" />
+        <p className="stage-disclosure">AI video and voice of Aden, answering from what he has written.</p>
       </div>
-      <Conversation player={player.current} onLive={(output) => setPose(output.performance)} />
+      <Conversation speech={avatar.speech} onAsk={avatar.warm} />
     </div>
   );
 }
