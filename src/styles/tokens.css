@@ -411,10 +411,41 @@ nav a[aria-current="page"] {
   background: #02060c;
 }
 
-.avatar-stage canvas {
-  display: block;
-  width: 100%;
+.avatar-stage {
   height: 420px;
+}
+
+/* Aden's still photo underneath; the live video fades in over it once it is actually playing. */
+.avatar-frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.avatar-still,
+.avatar-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.avatar-video {
+  opacity: 0;
+  transition: opacity 400ms ease-out;
+}
+
+.avatar-video[data-playing="true"] {
+  opacity: 1;
+}
+
+.stage-disclosure {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
 }
 
 .noscript-note {
@@ -1138,8 +1169,7 @@ line.trace-edge {
     position: static;
   }
 
-  .ask-stage .avatar-stage,
-  .ask-stage .avatar-stage canvas {
+  .ask-stage .avatar-stage {
     min-height: 280px;
     height: 280px;
   }
@@ -1239,19 +1269,9 @@ body.bare::before {
   inset: 0;
 }
 
-.stage-avatar canvas {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-}
-
-.stage-poster {
+.stage-avatar .avatar-frame {
   position: absolute;
-  left: 50%;
-  top: 8%;
-  height: 64%;
-  width: auto;
-  transform: translateX(-50%);
+  inset: 0;
 }
 
 /* A soft floor of darkness under the log so small text stays readable over the avatar. */
@@ -1421,7 +1441,7 @@ body.bare::before {
   50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--cyan) 20%, transparent); }
 }
 
-/* A hairline at the top while the model downloads. */
+/* A hairline at the top while the video connects. */
 .stage-loading {
   position: absolute;
   top: 0;
@@ -1429,15 +1449,19 @@ body.bare::before {
   right: 0;
   height: 2px;
   z-index: 2;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: stage-sweep 1.2s linear infinite;
 }
 
-.stage-loading span {
-  display: block;
-  height: 100%;
-  background: var(--cyan);
-  box-shadow: 0 0 12px var(--cyan);
-  transform-origin: left;
-  transition: transform 200ms linear;
+@keyframes stage-sweep {
+  from { background-position: -40% 0; }
+  to { background-position: 140% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-loading { animation: none; background-size: 100% 100%; opacity: 0.5; }
 }
 
 /* In a live call the mic is the hang-up button: lit, breathing with your voice. */

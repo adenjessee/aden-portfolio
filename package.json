@@ -10,7 +10,6 @@
     "preview": "astro preview",
     "index-kb": "tsx scripts/index-kb.ts",
     "embed-kb": "tsx scripts/embed-kb.ts",
-    "retarget-mixamo": "tsx scripts/retarget-mixamo.ts",
     "generate-og": "tsx scripts/generate-og.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
@@ -22,20 +21,15 @@
     "agent:sync": "tsx scripts/agent-sync.ts"
   },
   "dependencies": {
+    "@anam-ai/js-sdk": "^4.31.0",
     "@anthropic-ai/sdk": "^0.133.0",
     "@astrojs/cloudflare": "^12.6.12",
     "@astrojs/react": "^4.4.2",
     "@elevenlabs/client": "^1.33.0",
-    "@pixiv/three-vrm": "^3.4.4",
-    "@pixiv/three-vrm-animation": "^3.4.4",
-    "@react-three/drei": "^10.7.6",
-    "@react-three/fiber": "^9.4.0",
-    "@react-three/postprocessing": "^3.2.0",
     "astro": "^5.16.6",
     "postprocessing": "^6.39.5",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "three": "^0.180.0",
     "zod": "^4.1.12"
   },
   "devDependencies": {
@@ -44,7 +38,6 @@
     "@types/node": "^22.20.5",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
-    "@types/three": "^0.180.0",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"

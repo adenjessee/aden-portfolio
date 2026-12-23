@@ -65,7 +65,7 @@ For this site, yes, for now: the most mature self-cloning (IVC in minutes, PVC f
 - **Hume Octave 2** leads blind votes on emotional expressiveness and clones from a short sample; check API access and preview status first.
 - **Cartesia Sonic** leads on latency (40 to 90 ms); the question is the realism gap.
 
-Swapping providers means one new implementation of `streamSentence` in `src/voice/ttsStream.ts`. The sentence pipeline, player, and lip sync stay.
+Swapping providers means one new implementation of `streamSentence` in `src/voice/ttsStream.ts`. The sentence pipeline, player, and the Anam video stay.
 
 ## Cost
 

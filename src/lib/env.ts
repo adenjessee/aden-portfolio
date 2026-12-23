@@ -90,6 +90,16 @@ export function agentId(env?: WorkerEnv): string | undefined {
   return read(env, "ELEVENLABS_AGENT_ID");
 }
 
+/** Anam renders the talking video of Aden; our ElevenLabs audio drives its lips. */
+export function anamKey(env?: WorkerEnv): string | undefined {
+  return read(env, "ANAM_API_KEY");
+}
+
+export function anamAvatar(env?: WorkerEnv): { id: string; model: string } | undefined {
+  const id = read(env, "ANAM_AVATAR_ID");
+  return id ? { id, model: read(env, "ANAM_AVATAR_MODEL") || "cara-4" } : undefined;
+}
+
 export function inboxToken(env?: WorkerEnv): string | undefined {
   return read(env, "INBOX_TOKEN");
 }

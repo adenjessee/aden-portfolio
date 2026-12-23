@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { budgetRemaining } from "../../guard/budget";
 import { peekSession } from "../../guard/sessionCap";
-import { agentId, elevenKey, llmModel, llmProvider, sessionId, sessionQuestionCap, sttProvider } from "../../lib/env";
+import { agentId, anamAvatar, anamKey, elevenKey, llmModel, llmProvider, sessionId, sessionQuestionCap, sttProvider } from "../../lib/env";
 import { json } from "../../lib/http";
 
 export const prerender = false;
@@ -22,5 +22,7 @@ export const GET: APIRoute = async ({ request, locals }) => {
     stt: sttProvider(env),
     /** Real-time voice calls with the ElevenLabs agent are configured. */
     liveCall: Boolean(agentId(env) && elevenKey(env)),
+    /** The talking video of Aden (Anam) is configured; it needs the ElevenLabs voice to move. */
+    avatar: Boolean(anamKey(env) && anamAvatar(env) && elevenKey(env)),
   });
 };

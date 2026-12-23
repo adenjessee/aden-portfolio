@@ -16,9 +16,8 @@ blob-report/
 .idea/
 .vscode/*
 !.vscode/extensions.json
-public/models/aden.vrm
-public/animations/*.vrma
-!public/animations/.gitkeep
+# Aden's still photo for /ask: personal, deployed from the working folder, never committed.
+public/avatar/
 
 # Raw exports and extraction output: personal data, never committed.
 private/

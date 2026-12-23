@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { askAden, fetchStatus, type AnswerEvent, type AskEvent, type Meter } from "../client/askClient";
 import { BrowserListener } from "../voice/listeners";
-import type { SpeechPlayer } from "../voice/player";
+import type { Speech } from "../voice/avatar";
 import { limits } from "../config/site";
 import type { HistoryTurn } from "../director/prompt";
 import { noteHref } from "../rag/provenance";
@@ -47,7 +47,15 @@ function history(turns: Turn[]): HistoryTurn[] {
   });
 }
 
-export default function Conversation({ onLive, player }: { onLive?: (output: DirectorOutput) => void; player?: SpeechPlayer | null }) {
+type ConversationProps = {
+  onLive?: (output: DirectorOutput) => void;
+  /** Speaks the answers (the video of Aden, or plain audio); without it the answers are text only. */
+  speech?: { current: Speech | null };
+  /** Called as a question is sent, so the video can open while the answer is prepared. */
+  onAsk?: () => void;
+};
+
+export default function Conversation({ onLive, speech: output, onAsk }: ConversationProps) {
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [meter, setMeter] = useState<Meter | null>(null);
@@ -90,8 +98,10 @@ export default function Conversation({ onLive, player }: { onLive?: (output: Dir
     const text = raw.trim();
     if (!text || busy) return;
     const prior = history(turns);
+    const player = output?.current ?? null;
     player?.unlock();
     player?.stop();
+    onAsk?.();
     setQuestion("");
     setBusy(true);
     setTurns((current) => [
@@ -111,6 +121,7 @@ export default function Conversation({ onLive, player }: { onLive?: (output: Dir
         onLive?.(event.output);
       }
     }, { voice: Boolean(player) });
+    player?.finish();
     setBusy(false);
   }
 
